@@ -44,5 +44,5 @@ section:not(.on) > div { pointer-events: none; }
 .flat #gl { display: none; }
 .flat section > div { opacity: 1; background: center/contain no-repeat; }
 .flat #s-eye > div { background-image: url(media/logo.svg); background-color: var(--red); }
-.flat #s-hat > div, .flat #s-merch > div { background-image: url(media/hat-ink.webp); background-color: var(--red); }
+.flat #s-merch > div { background-image: url(media/hat-ink.webp); background-color: var(--red); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

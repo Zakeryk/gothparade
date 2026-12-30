@@ -8,7 +8,7 @@ console.assert(height(0, 0) < height(.5, .5) && height(0, 0, 'heart') < height(.
 document.querySelectorAll('.ink').forEach(e => { const t = e.textContent; e.innerHTML = letter(t) + `<span>${t}</span>`; });
 
 // ---------- sections: height in screens, where the menu lands (0..1), and the shape the next one opens through
-const PLAN = [['eye', 2.6, 0, 0, 3.2], ['hat', 2.6, .5, 1, 17], ['car', 4.4, .5, 2, 2], ['pills', 3.4, .45, 3, 2], ['shows', 2.6, .42, 0, 3.2], ['merch', 2.6, .5, 6, 2.2], ['music', 2.2, 1, 0, 1]];
+const PLAN = [['eye', 2.6, 0, 0, 3.2], ['merch', 2.6, .5, 1, 17], ['car', 4.4, .5, 2, 2], ['pills', 3.4, .45, 3, 2], ['music', 2.6, .55, 6, 2.2], ['shows', 4, 1, 0, 1]];
 const OPEN = .7, els = PLAN.map(([n]) => $('#s-' + n)), links = [...document.querySelectorAll('nav a')], stop = links.map(a => els.findIndex(e => '#' + e.id === a.hash)), calm = matchMedia('(prefers-reduced-motion: reduce)');
 let vh = 1, tops = [];
 els.forEach((e, i) => { e.style.height = PLAN[i][1] * 100 + 'lvh'; });
@@ -18,7 +18,7 @@ links.forEach((a, i) => { a.onclick = e => { e.preventDefault(); history.replace
 els.forEach((s, i) => s.addEventListener('focusin', () => { if (!s.classList.contains('on')) goto(i, false); }));
 
 // ---------- the beat: the track when it plays, the same tempo in silence when it does not
-const track = $('#track'), sound = $('#sound'), play = $('#play'); let map = { bpm: 155, phase: .15 }, an, bins;
+const track = $('#track'), sound = $('#sound'), play = $('#play'); let map = { bpm: 155, phase: .058 }, an, bins;
 const audible = () => !track.paused && track.readyState > 2;
 async function toggleSound() {
   if (!track.paused) return track.pause();
@@ -27,7 +27,7 @@ async function toggleSound() {
 }
 sound.onclick = play.onclick = toggleSound;
 track.onplay = track.onpause = () => { for (const b of [sound, play]) b.setAttribute('aria-pressed', !track.paused); play.setAttribute('aria-label', track.paused ? 'Play bass attack' : 'Pause'); kickLoop(); };
-const f = { beat: 0, kick: 0, asp: 1, film: false, still: false, spec: k => {
+const f = { beat: 0, kick: 0, asp: 1, film: false, still: false, live: false, spec: k => {
   if (f.still) return .35 + .3 * Math.sin(k * 40) ** 2;
   if (audible() && bins) return (bins[Math.floor(2 * 220 ** k)] / 255) ** 1.6;
   return (.75 * Math.exp(-k * 1.5) * f.kick + .3 * Math.abs(Math.sin(k * 31 + Math.floor(f.beat * 2) * 1.7))) * .9;
@@ -77,7 +77,7 @@ function draw(i, u, target) { const w = worlds[i]; R.setRenderTarget(target); if
 const K = (v, i) => { const k = worlds[i]?.ink; k ? v.set(k.th, k.hatch, k.freq, 0) : v.set(.5, 0, 1, 0); };
 
 function frame(now) {
-  raf = 0; const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; f.still = calm.matches; const live = audible();
+  raf = 0; const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; f.still = calm.matches; const live = f.live = audible();
   const t = live ? track.currentTime : now / 1000; f.beat = f.still ? 0 : Math.max(0, (t - map.phase) * map.bpm / 60); let e = .7;
   if (live) { an.getByteFrequencyData(bins); const fb = map.four_bar; if (fb) { const k = clamp(Math.floor((t - map.phase) / (map.bar_s * 4)), 0, fb.length - 1); e = fb[k][1]; } }
   f.kick = f.still ? 0 : e * Math.exp(-(f.beat % 1) / .2);
